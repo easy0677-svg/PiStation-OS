@@ -1,0 +1,41 @@
+name: Build PiStation OS Lite
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+      - 'overlay/**'
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare pi-gen
+        run: |
+          git clone --depth 1 --branch arm64 https://github.com/RPi-Distro/pi-gen.git
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static binfmt-support
+          sudo update-binfmts --enable
+          cp -r overlay pi-gen/stage2/99-pistation
+          cd pi-gen
+          touch stage3/SKIP stage4/SKIP stage5/SKIP
+          cat > config <<'EOF'
+          IMG_NAME=PiStation-OS-Lite
+          RELEASE=bookworm
+          DEPLOY_COMPRESSION=xz
+          ENABLE_SSH=0
+          EOF
+      - name: Build image
+        run: |
+          cd pi-gen
+          sudo ./build-docker.sh
+      - name: Upload SD card image
+        uses: actions/upload-artifact@v4
+        with:
+          name: PiStation-OS-Lite-arm64
+          path: pi-gen/deploy/*.img.xz
+          if-no-files-found: error
+          compression-level: 0
