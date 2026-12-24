@@ -1,0 +1,15 @@
+xserver-xorg
+xserver-xorg-video-all
+xinit
+lightdm
+openbox
+python3-tk
+python3-pygame
+chromium
+pcmanfm
+lxterminal
+network-manager-gnome
+blueman
+pavucontrol
+policykit-1-gnome
+fonts-dejavu
