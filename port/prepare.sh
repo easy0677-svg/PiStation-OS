@@ -32,3 +32,12 @@ SESSION
 chmod 755 "$ROOTFS_DIR/opt/pistation/session"
 SH
 chmod +x overlay/01-run.sh
+cat > overlay/02-run-chroot.sh <<'STEAMLINK'
+#!/bin/bash
+# Optional package; failure does not prevent creation of the base image.
+set -e
+if apt-cache show steamlink >/dev/null 2>&1; then
+  apt-get install -y steamlink || echo "Steam Link unavailable; cloud and store shortcuts remain."
+fi
+STEAMLINK
+chmod +x overlay/02-run-chroot.sh
