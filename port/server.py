@@ -14,16 +14,21 @@ settings.update(setupDone=True,welcomeScreen=True,coldBoot=False,autoUpdateCheck
 try: settings.update(json.loads((data/"upstream-settings.json").read_text()))
 except (OSError,ValueError): pass
 commands={
+ "steam": ["chromium","--user-data-dir="+str(data/"browser"),"--app=https://store.steampowered.com/"],
+ "epic": ["chromium","--user-data-dir="+str(data/"browser"),"--app=https://store.epicgames.com/"],
+ "steamlink": ["steamlink"],
  "browser": ["chromium","--user-data-dir="+str(data/"browser")],
  "youtube": ["chromium","--user-data-dir="+str(data/"browser"),"--app=https://www.youtube.com/"],
  "cloud": ["chromium","--user-data-dir="+str(data/"browser"),"--app=https://play.geforcenow.com/"],
  "files": ["pcmanfm"], "wifi":["nm-connection-editor"],"bluetooth":["blueman-manager"],
  "sound":["pavucontrol"],"terminal":["lxterminal"]
 }
-names={"browser":"Internet Browser","youtube":"YouTube","cloud":"Cloud Gaming","files":"Files","wifi":"Network","bluetooth":"Bluetooth","sound":"Sound","terminal":"Terminal"}
-colors={"browser":"#2285c8","youtube":"#dc2947","cloud":"#387d51","files":"#d19a42","wifi":"#287bbb","bluetooth":"#6645be","sound":"#b74a92","terminal":"#435e76"}
-symbols={"browser":"◎","youtube":"▶","cloud":"☁","files":"▤","wifi":"◉","bluetooth":"ᛒ","sound":"♫","terminal":"⌘"}
-games=[dict(id=k,name=v,source="manual",category="media" if k in ("youtube","sound") else "game",installed=True,art={"tile":"tile.svg","hero":"hero.svg"},meta={"description":"PiStation • "+v},launch={"type":"local","target":k}) for k,v in names.items()]
+names={"steam":"Steam Store","epic":"Epic Games Store","steamlink":"Steam Link","browser":"Internet Browser","youtube":"YouTube","cloud":"Cloud Gaming","files":"Files","wifi":"Network","bluetooth":"Bluetooth","sound":"Sound","terminal":"Terminal"}
+colors={"steam":"#285a91","epic":"#474951","steamlink":"#315f87","browser":"#2285c8","youtube":"#dc2947","cloud":"#387d51","files":"#d19a42","wifi":"#287bbb","bluetooth":"#6645be","sound":"#b74a92","terminal":"#435e76"}
+symbols={"steam":"◉","epic":"E","steamlink":"⇄","browser":"◎","youtube":"▶","cloud":"☁","files":"▤","wifi":"◉","bluetooth":"ᛒ","sound":"♫","terminal":"⌘"}
+if not shutil.which("steamlink"):
+ names.pop("steamlink",None)
+games=[dict(id=k,name=v,source="manual",category="media" if k in ("youtube","sound") else "game",installed=True,art={"tile":"tile.svg","hero":"hero.svg"},meta={"description":{"steam":"Sign in to the official Steam website; PC games need remote or cloud play.","epic":"Sign in to the official Epic website; PC games need a compatible cloud service.","steamlink":"Stream games from a separate PC running Steam.","cloud":"Link Steam or Epic accounts in GeForce NOW; Raspberry Pi browser support is not guaranteed."}.get(k,"PiStation • "+v)},launch={"type":"local","target":k}) for k,v in names.items()]
 def call(cmd):
  if not shutil.which(cmd[0]): raise ValueError("Application unavailable")
  subprocess.Popen(cmd,start_new_session=True)
