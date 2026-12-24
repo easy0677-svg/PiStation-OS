@@ -30,7 +30,9 @@ chmod 755 /opt/pistation/session
 cat > /opt/pistation/launcher.py <<'PY'
 import tkinter as tk
 import subprocess, shutil, time, os
-from tkinter import messagebox
+from tkinter import messagebox, simpledialog
+import json
+from pathlib import Path
 root=tk.Tk()
 root.title("PiStation OS Lite")
 root.attributes("-fullscreen",True)
@@ -55,9 +57,38 @@ apps=[
 ]
 index=0
 clock=tk.StringVar()
+profile=tk.StringVar(value='Kullanıcı')
+store=Path.home()/'.config/pistation/profiles.json'
+try:
+    profiles=json.loads(store.read_text())
+    if not isinstance(profiles,list) or not all(isinstance(p,str) for p in profiles): profiles=[]
+except Exception: profiles=[]
+def choose_profile():
+    win=tk.Toplevel(root)
+    win.attributes('-fullscreen',True)
+    win.configure(bg='#101c36')
+    win.grab_set()
+    tk.Label(win,text='Tekrar hoş geldin',font=('DejaVu Sans',38,'bold'),fg='white',bg='#101c36').pack(pady=(100,20))
+    tk.Label(win,text='Kim kullanıyor?',font=('DejaVu Sans',22),fg='#b7cdec',bg='#101c36').pack(pady=12)
+    panel=tk.Frame(win,bg='#101c36'); panel.pack(pady=45)
+    def use(p):
+        profile.set(p); win.destroy(); root.focus_force()
+    def add():
+        p=simpledialog.askstring('Yeni kullanıcı','Kullanıcı adın:',parent=win)
+        if p and p.strip():
+            p=p.strip()[:40]
+            if p not in profiles: profiles.append(p)
+            store.parent.mkdir(parents=True,exist_ok=True)
+            store.write_text(json.dumps(profiles,ensure_ascii=False))
+            use(p)
+    for p in profiles:
+        tk.Button(panel,text='●\n'+p,font=('DejaVu Sans',22),width=12,height=3,command=lambda p=p:use(p)).pack(side='left',padx=10)
+    tk.Button(panel,text='+\nKullanıcı ekle',font=('DejaVu Sans',22),width=14,height=3,command=add).pack(side='left',padx=10)
+    tk.Button(win,text='Misafir olarak devam et',command=lambda:use('Misafir')).pack(pady=20)
 header=tk.Frame(root,bg="#101c36")
 header.pack(fill="x",padx=45,pady=(35,10))
 tk.Label(header,text="PiStation   /   Oyunlar ve medya",font=("DejaVu Sans",23),fg="white",bg="#101c36").pack(side="left")
+tk.Button(header,textvariable=profile,command=choose_profile,bg='#22375a',fg='white',font=('DejaVu Sans',16)).pack(side='right',padx=20)
 tk.Label(header,textvariable=clock,font=("DejaVu Sans",19),fg="white",bg="#101c36").pack(side="right")
 tiles=tk.Frame(root,bg="#101c36")
 tiles.pack(fill="x",padx=45,pady=45)
@@ -112,6 +143,7 @@ def tick():
     root.after(80,tick)
 select(0)
 tick()
+root.after(200,choose_profile)
 root.mainloop()
 PY
 systemctl enable lightdm
