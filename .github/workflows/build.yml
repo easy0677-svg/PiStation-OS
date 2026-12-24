@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/build.yml'
       - 'overlay/**'
+      - 'port/**'
 permissions:
   contents: read
 jobs:
@@ -25,6 +26,10 @@ jobs:
           compile(s.split("cat > /opt/pistation/launcher.py <<'PY'\n",1)[1].split('\nPY\n',1)[0], 'launcher.py', 'exec')
           PY
           bash -n overlay/00-run-chroot.sh
+          python3 -m py_compile port/server.py
+          node --check port/bridge.js
+          bash -n port/prepare.sh
+          bash port/prepare.sh
           cp -r overlay pi-gen/stage2/99-pistation
           cd pi-gen
           for stage in stage3 stage4 stage5; do
@@ -40,6 +45,12 @@ jobs:
         run: |
           cd pi-gen
           sudo ./build-docker.sh
+      - name: Upload corresponding upstream source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Upstream-source-AGPL
+          path: upstream-launcher/
+          include-hidden-files: false
       - name: Upload SD card image
         uses: actions/upload-artifact@v4
         with:
